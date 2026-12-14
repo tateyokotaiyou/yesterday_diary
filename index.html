@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>昨日の日記</title>
+<meta name="claude:search" content="昨日のことを思い出して書き留める日記アプリ。書いた内容は端末に保存され、バックアップの書き出しと復元、過去の日記の閲覧と検索ができる。淡い水色とピンクの落ち着いたデザインで、ホーム画面に追加して使える。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef6fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="昨日の日記">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#eef6fb;--ink:#33475b;--sub:#7b8a97;--pink:#cc8fa6;--pink-l:#e3b3c3;--line:#d5e3ec;--card:#fffdfd;
+--serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;
+--sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--sans);line-height:1.8;
+background:linear-gradient(180deg,#eef6fb,#e6f1f8 70%,#eef6fb);
+padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+background-image:radial-gradient(circle at 13px 22px,#fff 2.4px,transparent 3px);background-size:150px 150px}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 14px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;align-items:center;gap:14px;padding:22px 0 18px;border-bottom:1px solid var(--line)}
+.logo{width:42px;height:42px;border-radius:50%;background:#e0b3c2;position:relative;flex:none}
+.logo i{position:absolute;background:#fff;border-radius:2px}
+.logo i:nth-child(1){width:2.5px;height:9px;left:20px;top:7px}
+.logo i:nth-child(2){width:9px;height:2.5px;left:10px;top:20px}
+.logo i:nth-child(3){width:2.5px;height:10px;left:27px;top:23px;transform:rotate(45deg)}
+header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.04em}
+.install{margin-left:auto;border:1px solid var(--pink-l);background:transparent;color:var(--pink);border-radius:999px;padding:3px 12px;font-size:12px;display:none}
+</style>
+<header>
+  <div class="logo"><i></i><i></i><i></i></div>
+  <h1>昨日の日記</h1>
+  <button class="install" id="installBtn">インストール</button>
+</header>
+
+<style>
+.hero{padding:44px 0 8px}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--sub)}
+.eyebrow b{font-weight:500;letter-spacing:.2em;color:var(--pink);font-size:13px}
+.eyebrow hr{width:50px;border:0;border-top:1px solid var(--pink-l);margin:0}
+.kick{margin:30px 0 8px;color:var(--pink);font-weight:700;letter-spacing:.2em;font-size:14px}
+.hero h2{margin:0;font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.35;letter-spacing:.03em}
+.hero h2 em{font-style:normal;color:var(--pink)}
+.lead{margin:26px 0;color:var(--sub);font-size:15px;line-height:2}
+blockquote{margin:0;padding:6px 0 6px 22px;border-left:3px solid var(--pink-l);color:var(--sub);font-family:var(--serif);font-size:15px;line-height:2}
+.prompts{list-style:none;margin:28px 0 0;padding:26px 0 0;border-top:1px solid var(--line);color:var(--sub);font-family:var(--serif);font-size:15px}
+.prompts li{display:flex;gap:14px;align-items:center;margin:0 0 12px}
+.prompts li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--pink-l);flex:none}
+</style>
+<section class="hero">
+  <div class="eyebrow"><b>YESTERDAY</b><hr><span id="dateLabel"></span></div>
+  <p class="kick">ゆっくり、思い出して</p>
+  <h2>昨日のあなたに、<br><em>会いにいく。</em></h2>
+  <p class="lead">心に残っていることを、ほんの少しでも大丈夫。うれしかったことも、考えていたことも、ありのままに書き留めてみましょう。</p>
+  <blockquote>思い出して記録することは、脳の働きを助け、心を整理する時間になります。</blockquote>
+  <ul class="prompts"><li>昨日、いちばん印象に残ったことは？</li><li>どんな気持ちで一日を終えた？</li></ul>
+</section>
+
+<style>
+.card{background:var(--card);border-radius:6px;padding:28px 26px 26px;margin-top:34px;box-shadow:0 10px 30px rgba(120,160,190,.15)}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start}
+.card .tag{color:var(--pink);font-weight:500;letter-spacing:.2em;font-size:14px}
+.card h3{margin:2px 0 0;font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.4}
+.pen{width:54px;height:54px;border-radius:50%;border:1px solid #efd5de;display:grid;place-items:center;font-size:22px;color:var(--pink);background:transparent}
+textarea{display:block;width:100%;height:270px;margin-top:26px;padding:26px 22px;border:2px solid var(--pink-l);border-radius:4px;background:#fdf8f9;color:var(--ink);font-family:var(--serif);font-size:17px;line-height:2.1;resize:vertical;outline:none}
+textarea:focus{border-color:var(--pink);background:#fff}
+textarea::placeholder{color:#b9bcc0}
+.count{margin:14px 0 0;color:var(--sub);font-size:15px;padding-bottom:22px;border-bottom:1px solid #ececec}
+.status{display:flex;align-items:center;gap:10px;margin:22px 0 18px;color:var(--sub);font-size:15px}
+.status::before{content:"";width:12px;height:12px;border-radius:50%;background:#c6d4d8}
+.status.saved::before{background:var(--pink)}
+.save{width:100%;display:flex;justify-content:center;align-items:center;gap:26px;background:var(--pink);color:#fff;border:0;border-radius:4px;padding:20px;font-size:19px;font-weight:700;letter-spacing:.06em;box-shadow:0 12px 24px rgba(204,143,166,.22);transition:filter .2s}
+.save:active{filter:brightness(.95)}
+.save:disabled{opacity:.55}
+.row{display:flex;gap:10px;margin-top:12px}
+.ghost{flex:1;border:1px solid var(--line);background:transparent;border-radius:4px;padding:10px;color:var(--sub);font-size:14px}
+</style>
+<section class="card" id="editor">
+  <div class="top"><div><div class="tag">MY DIARY</div><h3 id="editorTitle">昨日のこと</h3></div><div class="pen" aria-hidden="true">✏︎</div></div>
+  <textarea id="text" maxlength="2000" placeholder="昨日のことを思い出して、自由に書いてみてください。
+
+たとえば、心に残った場面や、ふと感じたことなど。"></textarea>
+  <p class="count"><span id="cnt">0</span> / 2000文字</p>
+  <div class="status" id="status">編集内容はまだ保存されていません</div>
+  <button class="save" id="saveBtn">日記を保存 <span>↗</span></button>
+  <div class="row"><button class="ghost" id="backYesterday" hidden>昨日の日記に戻る</button><button class="ghost" id="delBtn" hidden>この日記を削除</button></div>
+</section>
+
+<style>
+.sec{margin-top:54px}
+.sec .tag{color:var(--pink);font-weight:500;letter-spacing:.2em;font-size:14px}
+.sec h3{margin:2px 0 16px;font-family:var(--serif);font-weight:500;font-size:28px}
+.search{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;color:var(--ink);outline:none;margin-bottom:14px}
+.search:focus{border-color:var(--pink-l)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{width:100%;text-align:left;background:var(--card);border:0;border-radius:6px;padding:16px 18px;box-shadow:0 4px 14px rgba(120,160,190,.12);display:block}
+.item .d{display:flex;justify-content:space-between;color:var(--pink);font-size:13px;letter-spacing:.08em}
+.item .d span:last-child{color:var(--sub)}
+.item p{margin:6px 0 0;font-family:var(--serif);font-size:15px;color:var(--ink);line-height:1.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.item.cur{outline:2px solid var(--pink-l)}
+.empty{color:var(--sub);font-size:14px;padding:18px 0}
+.more{margin-top:12px;width:100%}
+</style>
+<section class="sec" id="past">
+  <div class="tag">PAST DIARIES</div>
+  <h3>過去の日記</h3>
+  <input class="search" id="q" type="search" placeholder="日記をさがす">
+  <ul class="list" id="list"></ul>
+  <button class="ghost more" id="moreBtn" hidden>もっと見る</button>
+</section>
+
+<style>
+.bk{background:rgba(255,255,255,.6);border-radius:6px;padding:20px;color:var(--sub);font-size:14px}
+.bk p{margin:0 0 12px}
+.bk .row{margin-top:8px}
+.bk textarea{height:110px;margin-top:12px;padding:12px;font-size:13px;line-height:1.5;font-family:ui-monospace,monospace;display:none}
+.note{font-size:13px;color:var(--sub);margin-top:10px;min-height:1.5em}
+</style>
+<section class="sec" id="backup">
+  <div class="tag">BACKUP</div>
+  <h3>バックアップ</h3>
+  <div class="bk">
+    <p>日記はこの端末の中に保存されます。ときどき書き出しておくと、機種変更や削除のときも安心です。<span id="lastBk"></span></p>
+    <div class="row"><button class="ghost" id="expBtn">書き出す（ファイル）</button><button class="ghost" id="cpBtn">コピー</button></div>
+    <div class="row"><button class="ghost" id="impBtn">ファイルから復元</button><button class="ghost" id="pasteBtn">貼り付けて復元</button></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <textarea id="pasteArea" placeholder="バックアップの内容をここに貼り付けて、もう一度「貼り付けて復元」を押してください"></textarea>
+    <div class="row"><button class="ghost" id="autoBtn">自動バックアップから戻す</button></div>
+    <div class="note" id="bkNote"></div>
+  </div>
+</section>
+
+<style>
+footer{display:flex;justify-content:center;align-items:center;gap:30px;margin-top:56px;color:var(--sub);font-size:14px;letter-spacing:.06em}
+footer hr{width:100px;border:0;border-top:1px solid var(--line);margin:0}
+.ios{display:none;margin-top:16px;text-align:center;font-size:12px;color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;z-index:9;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="ios" id="iosHint">共有ボタンから「ホーム画面に追加」で、アプリとして使えます。</div>
+<footer><span>今日も、自分のペースで。</span><hr><span>昨日の日記</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var KEY='yd.entries.v1', AUTO='yd.autobackup.v1', LASTBK='yd.lastexport';
+var $=function(i){return document.getElementById(i)};
+var W='日月火水木金土';
+var mem={entries:{},auto:[],last:''}; // 保存できない環境でも動くように
+function rd(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return def}}
+function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+var entries=rd(KEY,mem.entries);
+
+function pad(n){return n<10?'0'+n:''+n}
+function keyOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parse(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function label(k){var d=parse(k);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日('+W[d.getDay()]+')'}
+function short(k){var d=parse(k);return (d.getMonth()+1)+'月'+d.getDate()+'日'}
+function yesterday(){var d=new Date();d.setDate(d.getDate()-1);return keyOf(d)}
+
+var YK=yesterday(), cur=YK, dirty=false, shown=20;
+
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},2200)}
+function setStatus(txt,saved){var s=$('status');s.textContent=txt;s.className='status'+(saved?' saved':'')}
+function count(){$('cnt').textContent=$('text').value.length}
+
+function load(k,scroll){
+  if(dirty && !confirm('保存していない内容があります。破棄して移動しますか？'))return;
+  cur=k;var e=entries[k];
+  $('text').value=e?e.text:'';count();dirty=false;
+  var isY=k===YK;
+  $('dateLabel').textContent=label(k);
+  $('editorTitle').textContent=isY?'昨日のこと':short(k)+'のこと';
+  $('backYesterday').hidden=isY;
+  $('delBtn').hidden=!e;
+  setStatus(e?'保存済み（'+fmtTime(e.updated)+'）':'編集内容はまだ保存されていません',!!e);
+  renderList();
+  if(scroll)$('editor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function fmtTime(t){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
+
+function snapshot(){
+  var a=rd(AUTO,mem.auto);a.unshift({at:Date.now(),data:entries});a=a.slice(0,5);mem.auto=a;
+  if(!wr(AUTO,a)){mem.auto=a.slice(0,1)}
+}
+function persist(){
+  mem.entries=entries;
+  if(!wr(KEY,entries)){toast('この環境では端末に保存できません。バックアップを書き出してください');return false}
+  snapshot();return true;
+}
+function save(){
+  var t=$('text').value;
+  if(!t.trim()){setStatus('まだ何も書かれていません',false);$('text').focus();return}
+  entries[cur]={text:t,updated:Date.now()};
+  if(persist()){dirty=false;setStatus('保存しました（'+fmtTime(Date.now())+'）',true);$('delBtn').hidden=false;toast('日記を保存しました');renderList()}
+}
+
+function renderList(){
+  var q=$('q').value.trim().toLowerCase();
+  var keys=Object.keys(entries).sort().reverse().filter(function(k){return !q||entries[k].text.toLowerCase().indexOf(q)>=0||label(k).indexOf(q)>=0});
+  var ul=$('list');ul.textContent='';
+  if(!keys.length){var p=document.createElement('li');p.className='empty';p.textContent=q?'見つかりませんでした':'まだ日記がありません。昨日のことを、ひとことから。';ul.appendChild(p);$('moreBtn').hidden=true;return}
+  keys.slice(0,shown).forEach(function(k){
+    var li=document.createElement('li'),b=document.createElement('button');
+    b.className='item'+(k===cur?' cur':'');
+    var d=document.createElement('div');d.className='d';
+    var a=document.createElement('span');a.textContent=label(k);
+    var c=document.createElement('span');c.textContent=entries[k].text.length+'文字';
+    d.appendChild(a);d.appendChild(c);
+    var p=document.createElement('p');p.textContent=entries[k].text;
+    b.appendChild(d);b.appendChild(p);
+    b.onclick=function(){load(k,true)};
+    li.appendChild(b);ul.appendChild(li);
+  });
+  $('moreBtn').hidden=keys.length<=shown;
+}
+
+$('text').addEventListener('input',function(){count();dirty=true;setStatus('編集内容はまだ保存されていません',false)});
+$('saveBtn').onclick=save;
+$('backYesterday').onclick=function(){load(YK,true)};
+$('delBtn').onclick=function(){
+  if(!confirm(label(cur)+'の日記を削除しますか？'))return;
+  delete entries[cur];persist();dirty=false;load(cur);toast('削除しました');
+};
+$('q').addEventListener('input',function(){shown=20;renderList()});
+$('moreBtn').onclick=function(){shown+=20;renderList()};
+window.addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue=''}});
+document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key==='s'){e.preventDefault();save()}});
+
+/* ---------- バックアップ ---------- */
+function payload(){return JSON.stringify({app:'yesterday-diary',version:1,exported:new Date().toISOString(),entries:entries},null,2)}
+function note(m){$('bkNote').textContent=m}
+function markExport(){var t=new Date().toISOString();mem.last=t;wr(LASTBK,t);showLast()}
+function showLast(){var t=rd(LASTBK,mem.last);$('lastBk').textContent=t?' 最後の書き出し：'+fmtTime(t):' まだ書き出していません。'}
+$('expBtn').onclick=function(){
+  try{
+    var b=new Blob([payload()],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download='diary-backup-'+keyOf(new Date())+'.json';
+    document.body.appendChild(a);a.click();a.remove();markExport();note('バックアップを書き出しました');
+  }catch(e){note('書き出せませんでした。「コピー」をお試しください')}
+};
+$('cpBtn').onclick=function(){
+  var t=payload();
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){markExport();note('コピーしました。メモなどに貼り付けて保管してください')},function(){
+    var ta=$('pasteArea');ta.style.display='block';ta.value=t;ta.select();note('自動コピーできませんでした。内容を選択してコピーしてください')});
+};
+function merge(obj){
+  var src=obj&&obj.entries?obj.entries:obj,n=0,c=0;
+  Object.keys(src||{}).forEach(function(k){
+    var e=src[k];if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!e||typeof e.text!=='string')return;
+    var mine=entries[k];
+    if(!mine||(e.updated||0)>(mine.updated||0)){entries[k]={text:e.text.slice(0,2000),updated:e.updated||Date.now()};n++}else c++;
+  });
+  return n;
+}
+function doRestore(text){
+  try{var o=JSON.parse(text);var n=merge(o);persist();load(cur);note(n+'件の日記を復元しました（新しい方を優先して統合）')}
+  catch(e){note('読み込めませんでした。バックアップのファイルか確認してください')}
+}
+$('impBtn').onclick=function(){$('file').click()};
+$('file').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){doRestore(r.result)};r.readAsText(f);this.value=''};
+$('pasteBtn').onclick=function(){
+  var ta=$('pasteArea');
+  if(ta.style.display!=='block'){ta.style.display='block';ta.value='';ta.focus();return}
+  if(ta.value.trim())doRestore(ta.value);ta.style.display='none';
+};
+$('autoBtn').onclick=function(){
+  var a=rd(AUTO,mem.auto);
+  if(!a.length){note('自動バックアップはまだありません');return}
+  var s=a[Math.min(1,a.length-1)];
+  if(!confirm(fmtTime(s.at)+' の状態に戻しますか？（直前の保存を取り消します）'))return;
+  entries=s.data;persist();load(cur);note('戻しました');
+};
+
+/* ---------- インストール ---------- */
+var dp=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;$('installBtn').style.display='block'});
+$('installBtn').onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;$('installBtn').style.display='none'})};
+window.addEventListener('appinstalled',function(){$('installBtn').style.display='none'});
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent), standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(ios&&!standalone)$('iosHint').style.display='block';
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+
+/* 日付が変わったら昨日を更新 */
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'){var y=yesterday();if(y!==YK){var was=cur===YK;YK=y;if(was&&!dirty)load(YK);else{$('backYesterday').hidden=cur===YK;renderList()}}}
+});
+
+showLast();load(YK);
+})();
+</script>
+</body>
+</html>
